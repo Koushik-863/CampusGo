@@ -1,0 +1,8 @@
+node_modules
+dist
+.env
+.DS_Store
+test-documents/
+src/App_backup.jsx.jsx
+src/App_old.jsx.jsx
+src/src/

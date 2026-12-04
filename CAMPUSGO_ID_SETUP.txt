@@ -1,0 +1,23 @@
+CAMPUSGO ID + SAFETY & SUPPORT SETUP
+
+1. In Supabase Dashboard, open SQL Editor.
+2. Open supabase/campusgo_identity_safety_migration.sql from this project.
+3. Copy the complete SQL into Supabase SQL Editor and click Run.
+   This adds a unique CampusGo ID to existing profiles and automatically assigns
+   one to new profiles. It does not alter ride or seat-reservation triggers.
+4. Replace your local project files with the files in this updated project folder.
+   Keep your existing .env file in the project root (beside package.json).
+5. In CMD, from the project folder, run:
+      npm install
+      npm run dev
+6. Refresh the website and sign in again.
+
+What is shown:
+- Every account gets a CampusGo ID: CG-IUB-XXXXXXXX or CG-GEN-XXXXXXXX.
+- A passenger sees the driver's CampusGo ID after the driver accepts the request.
+- A driver sees the passenger's CampusGo ID after accepting the request.
+- Safety & Support shows the signed-in user's own ID and accepted-ride IDs.
+- Actual university ID numbers and student ID card images are not displayed publicly.
+
+Note: This adds the CampusGo identity display and safety ID view. It does not yet
+create an admin complaint-management system or emergency SMS/call integration.

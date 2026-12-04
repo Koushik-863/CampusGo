@@ -1,0 +1,31 @@
+CAMPUSGO FEATURE UPDATE - 29 NOV 2026
+
+WHAT WAS ADDED
+- Additive Supabase migration: supabase/migrations/20261129_campusgo_features.sql
+- New Safety & support page in the React app:
+  * SOS record with browser geolocation when permission is granted
+  * Cash/bKash payment record (saved as pending)
+  * Ride rating submission
+  * Complaint submission
+- Existing IUB Student and General Passenger account types and existing ride/booking code are preserved.
+
+IMPORTANT SETUP
+1. Open Supabase Dashboard > SQL Editor.
+2. Open the migration file above, copy all its contents, and run it once.
+3. Keep the existing three Storage buckets: student-ids (private), driver-documents (private), profile-photos (public).
+4. In your local project folder, run: npm install
+5. Run: npm run dev
+6. Test sign-in, find ride, request seat, and the new Safety & support page.
+
+INTEGRATION LIMITATIONS
+- SOS currently saves an emergency record and location in the database. It does NOT call emergency services or send SMS/WhatsApp notifications.
+- bKash payments are recorded as pending. Automatic transaction verification requires bKash merchant API credentials and a server-side integration.
+- University email OTP, student ID review, driver document approval, live trip GPS broadcasting, route-distance calculation, fare estimation, external ride links, and an admin dashboard still require provider/admin workflow implementation. Do not present them as fully automated in a demo.
+
+DATABASE SAFETY
+- This migration is additive. It does not drop or replace existing tables, triggers, policies, functions, or seat reservation logic.
+- Run it only once. If Supabase reports a policy already exists, the migration uses DROP POLICY IF EXISTS before recreating its own named policies.
+- The existing schema.sql is an older starter schema; do NOT rerun it over the live database.
+
+BUILD NOTE
+The supplied environment could not complete a Vite build because the ZIP's node_modules were platform-specific and the clean dependency install timed out. On your Windows machine, run npm install and then npm run build to verify locally.

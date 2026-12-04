@@ -1,0 +1,25 @@
+URGENT: FIX FOR BLANK PASSENGER RIDE ROUTE
+
+WHY IT HAPPENS
+The app loads the passenger's ride request from ride_members, then separately
+loads the linked ride from rides. The existing rides SELECT policy only permits
+open rides or rides owned by the driver. Once a ride is no longer open, the
+passenger can still see the request/status but cannot read the route.
+
+APPLY THE DATABASE FIX (REQUIRED)
+1. Open your Supabase project dashboard.
+2. Select SQL Editor -> New query.
+3. Open supabase/fix_passenger_ride_visibility.sql from this ZIP.
+4. Copy the complete SQL into the editor and click Run.
+5. Refresh CampusGo and sign in again. Check My rides.
+
+IF YOU ALSO NEED TO REDEPLOY THE FRONTEND
+The source includes a clearer fallback message instead of displaying a lone
+arrow when ride details are unavailable. Deploy the updated source through your
+usual Netlify build process after preserving your existing environment values.
+
+IMPORTANT
+The original .env file was intentionally excluded from this ZIP because it can
+contain credentials. Do not delete your existing Netlify environment variables.
+The database SQL change is the key fix; a frontend redeploy is not required for
+that permission change to take effect.
