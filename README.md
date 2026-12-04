@@ -1,91 +1,107 @@
-# CampusGo — Full-stack starter project
 
-A React + Vite student ride-sharing application scaffold for Bangladesh, with Supabase authentication/database/realtime integration points and an OpenStreetMap + Leaflet map.
+# CampusGo — Student Ride-Sharing Platform
 
-## What is included
+CampusGo is a student ride-sharing web application designed to help university students and general passengers find, offer, and share rides conveniently and safely.
 
-- Responsive student-facing website
-- Sign-up/sign-in using Supabase Auth
-- Profile creation trigger
-- Ride listing and filtering by destination, vehicle, and seats
-- Publish ride form for Bike, CNG, and Car
-- Open/private group preference
-- Seat request flow
-- Supabase Realtime subscriptions for ride and membership changes
-- OpenStreetMap/Leaflet map
-- SQL schema and Row Level Security starter policies
+## Project Overview
 
-## Important status
+CampusGo is built using React, Vite, Supabase, and Leaflet. It provides ride searching, ride publishing for eligible users, seat requests, user authentication, vehicle registration, and administrative features.
 
-This is a **development starter**, not a production-ready ride marketplace yet. The app shows sample rides when Supabase is not configured. After configuration, the Supabase-backed sign-in, ride publishing, ride listing, seat requests, and realtime refresh paths are enabled.
+## Main Features
 
-Some features still need implementation and end-to-end testing before real students use the system:
-- Driver approval and verified student workflow
-- Transaction-safe seat allocation and driver accept/reject actions
-- Full live GPS sharing UI and retention controls
-- Geocoding and route/distance/fare calculation service
-- Notifications, SOS escalation, admin dashboard and complaint handling
-- Production security review, privacy policy and legal review
+- User registration and login
+- IUB student and general passenger accounts
+- Search and browse available rides
+- Offer rides for eligible student accounts
+- Request available seats
+- Driver request management
+- Vehicle registration and verification
+- Admin dashboard for authorized administrators
+- Ride notifications and booking management
+- Safety and support features
+- Passenger and driver identification
+- Map integration using OpenStreetMap and Leaflet
+- Supabase database and authentication integration
+- Payment and ride rating modules
 
-Do not advertise emergency response or live tracking as operational until connected, permission-tested and independently verified.
+## Technologies Used
+
+- Frontend: React.js
+- Build Tool: Vite
+- Backend and Database: Supabase
+- Authentication: Supabase Auth
+- Maps: Leaflet and OpenStreetMap
+- Styling: CSS
+- Programming Language: JavaScript
 
 ## Requirements
 
-- Node.js 20 or later recommended
-- A Supabase project
+- Node.js
+- npm
+- Supabase account
 
-## Run locally
+## Installation and Setup
 
-1. Extract the ZIP.
-2. Open a terminal in this folder.
-3. Install packages:
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/Koushik-863/CampusGo.git
+   ```
+
+2. Open the project directory:
+
+   ```bash
+   cd CampusGo
+   ```
+
+3. Install dependencies:
 
    ```bash
    npm install
    ```
 
-4. Copy `.env.example` to `.env` and add your Supabase project URL and publishable key:
+4. Create a `.env` file in the project root and configure your Supabase credentials:
 
    ```env
-   VITE_SUPABASE_URL=https://YOUR_PROJECT_ID.supabase.co
-   VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
+   VITE_SUPABASE_URL=YOUR_SUPABASE_PROJECT_URL
+   VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY
    ```
 
-5. In Supabase Dashboard, open **SQL Editor → New query**.
-6. Paste the complete contents of `supabase/schema.sql` and run it.
-7. In Supabase Authentication settings, configure your allowed redirect URLs for local development and your deployed domain. For a quick local test, set the site URL to `http://localhost:5173`.
-8. Start the app:
+5. Configure the Supabase database using the SQL files provided in the `supabase` folder.
+
+6. Start the development server:
 
    ```bash
    npm run dev
    ```
 
-9. Open the local URL printed by Vite (usually `http://localhost:5173`).
+7. Open the local URL displayed in the terminal.
 
-## Supabase key safety
+## Build
 
-- The browser may use the Supabase **publishable** key (or legacy anon key) only.
-- Never put a `service_role` or `sb_secret_...` key in `.env` variables prefixed with `VITE_`, frontend code, Git, or a public ZIP.
-- Never share your database password in chat.
-- RLS must remain enabled. Review policies and test with two separate student accounts before launch.
+To create a production build:
 
-## Realtime
+```bash
+npm run build
+```
 
-The SQL attempts to add `rides` and `ride_members` to the `supabase_realtime` publication. Confirm in Supabase **Database → Publications** that both tables are enabled for Realtime if updates do not arrive.
+The production files will be generated in the `dist` directory.
 
-## Map
+## Live Project
 
-The map uses OpenStreetMap tiles via Leaflet. It currently centers on Dhaka. The app can show pickup markers for rides with stored coordinates. For production, add a reliable geocoding/routing provider and follow its usage policy; public OSM tile servers are not a guaranteed high-volume production service.
+https://gleaming-biscuit-c55054.netlify.app
 
-## Deploy
+## GitHub Repository
 
-Build with `npm run build`, then deploy the `dist/` directory to a static host such as Netlify or Vercel. Add the same two public Supabase environment variables in the host's project settings, and add the deployed URL to Supabase Auth redirect URL allowlist.
+https://github.com/Koushik-863/CampusGo
 
-## Suggested next implementation milestones
+## Security Notes
 
-1. Create driver review/approval and student verification screens.
-2. Implement a database RPC transaction to accept seat requests without overbooking.
-3. Add a driver dashboard to accept/reject requests and update ride status.
-4. Add opt-in location publishing using browser geolocation only during an active ride.
-5. Add route display and fare estimation using a suitable routing service.
-6. Add admin moderation, complaint and safety workflows.
+- Never upload `.env` files or private credentials.
+- Never expose Supabase service-role keys.
+- Keep database Row Level Security (RLS) enabled.
+- Restrict administrative access to authorized users.
+
+## Project Purpose
+
+CampusGo aims to provide a convenient platform for university students and other passengers to share transportation, reduce travel costs, and improve campus commuting experiences.
