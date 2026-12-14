@@ -114,6 +114,11 @@ function App() {
   });
 
   const [notice, setNotice] = useState('');
+  const [complaintRideId, setComplaintRideId] = useState('');
+  const [complaintDetails, setComplaintDetails] = useState('');
+  const [sosMessage, setSosMessage] = useState('I need emergency assistance.');
+  const [sosSubmitting, setSosSubmitting] = useState(false);
+  const [complaintSubmitting, setComplaintSubmitting] = useState(false);
   const [mapPick, setMapPick] = useState(null);
   const [posting, setPosting] = useState(false);
   const [requestAction, setRequestAction] = useState(null);
@@ -871,7 +876,7 @@ async function submitVehicleRegistration(event) {
       papers: null
     });
 
-    await loadAdminData();
+    await loadMyVehicles();
 
   } catch (error) {
     console.error('Vehicle registration error:', error);
@@ -880,6 +885,82 @@ async function submitVehicleRegistration(event) {
     setVehicleSubmitting(false);
   }
 }
+
+  async function submitSafetyComplaint(event) {
+    event.preventDefault();
+    if (!session?.user?.id) {
+      setNotice('Please sign in before submitting a complaint.');
+      return;
+    }
+    if (!complaintDetails.trim()) {
+      setNotice('Please describe your complaint.');
+      return;
+    }
+
+    setComplaintSubmitting(true);
+    const { error } = await supabase.from('ride_complaints').insert({
+      reporter_id: session.user.id,
+      ride_id: complaintRideId || null,
+      against_user_id: null,
+      details: complaintDetails.trim(),
+      status: 'open'
+    });
+    setComplaintSubmitting(false);
+
+    if (error) {
+      setNotice('Could not submit complaint: ' + error.message);
+      return;
+    }
+    setComplaintDetails('');
+    setComplaintRideId('');
+    setNotice('Your complaint has been submitted to the CampusGo admin team.');
+  }
+
+  async function sendRideSOS(rideId) {
+    if (!session?.user?.id || !rideId) {
+      setNotice('Please sign in and select a ride before sending SOS.');
+      return;
+    }
+    if (!window.confirm('Send an emergency SOS report to CampusGo administrators?')) return;
+
+    setSosSubmitting(true);
+    let latitude = null;
+    let longitude = null;
+
+    if (navigator.geolocation) {
+      try {
+        const position = await new Promise((resolve, reject) => {
+          navigator.geolocation.getCurrentPosition(resolve, reject, {
+            enableHighAccuracy: true,
+            timeout: 10000,
+            maximumAge: 0
+          });
+        });
+        latitude = position.coords.latitude;
+        longitude = position.coords.longitude;
+      } catch (locationError) {
+        console.warn('SOS location unavailable:', locationError.message);
+      }
+    }
+
+    const { error } = await supabase.from('trip_sos').insert({
+      ride_id: rideId,
+      user_id: session.user.id,
+      latitude,
+      longitude,
+      message: sosMessage.trim() || 'Emergency assistance requested.',
+      status: 'open'
+    });
+    setSosSubmitting(false);
+
+    if (error) {
+      setNotice('SOS could not be sent: ' + error.message);
+      return;
+    }
+    setNotice(latitude !== null
+      ? 'SOS sent to CampusGo administrators with your location.'
+      : 'SOS sent to CampusGo administrators. Your location was unavailable.');
+  }
 
   async function loadRides() {
     const { data, error } = await supabase
@@ -2755,52 +2836,54 @@ const visibleRides = useMemo(() => {
   </button>
 </div>
 
+{vehicle.verification_status !== 'verified' && (
+  <button
+    type="button"
+    onClick={async () => {
+      const { error } = await supabase
+        .from('vehicles')
+        .update({
+          verification_status: 'verified',
+          approved_at: new Date().toISOString()
+        })
+        .eq('id', vehicle.id);
 
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      const { error } = await supabase
-                        .from('vehicles')
-                        .update({
-                          verification_status: 'verified',
-                          approved_at: new Date().toISOString()
-                        })
-                        .eq('id', vehicle.id);
+      if (error) {
+        setNotice('Approval failed: ' + error.message);
+        return;
+      }
 
-                      if (error) {
-                        setNotice('Approval failed: ' + error.message);
-                        return;
-                      }
+      setNotice('Vehicle approved successfully!');
+      await loadAdminData();
+    }}
+  >
+    Approve
+  </button>
+)}
 
-                      setNotice("Vehicle approved. The driver's student ID must also be approved in User Management before they can publish rides.");
-                      await loadAdminData();
-                    }}
-                  >
-                    Approve
-                  </button>
 
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      const { error } = await supabase
-                        .from('vehicles')
-                        .update({
-                          verification_status: 'rejected',
-                          approved_at: null
-                        })
-                        .eq('id', vehicle.id);
+  <button
+    type="button"
+    onClick={async () => {
+      const { error } = await supabase
+        .from('vehicles')
+        .update({
+          verification_status: 'rejected',
+          approved_at: null
+        })
+        .eq('id', vehicle.id);
 
-                      if (error) {
-                        setNotice('Rejection failed: ' + error.message);
-                        return;
-                      }
+      if (error) {
+        setNotice('Rejection failed: ' + error.message);
+        return;
+      }
 
-                      setNotice('Driver verification rejected.');
-                      await loadAdminData();
-                    }}
-                  >
-                    Reject
-                  </button>
+      setNotice('Driver verification rejected.');
+      await loadAdminData();
+    }}
+  >
+    Reject
+  </button>
                 </article>
               ))
             )}
@@ -3088,6 +3171,9 @@ const visibleRides = useMemo(() => {
                       <strong>{b.rides?.origin || 'Pickup'} → {b.rides?.destination || 'Destination'}</strong>
                       <p className="ride-note">Your CampusGo ID: <strong>{profile?.campusgo_id || 'Loading...'}</strong></p>
                       <p className="ride-note">Driver CampusGo ID: <strong>{b.rides?.driver?.campusgo_id || 'Not available yet'}</strong></p>
+                      <button type="button" className="btn btn-dark" disabled={sosSubmitting} onClick={() => sendRideSOS(b.ride_id)}>
+                        {sosSubmitting ? 'Sending SOS...' : 'Emergency SOS'}
+                      </button>
                     </article>
                   ))
                 )}
@@ -3102,10 +3188,54 @@ const visibleRides = useMemo(() => {
                         <strong>{r.rides?.origin} → {r.rides?.destination}</strong>
                         <p className="ride-note">Passenger: {r.profiles?.full_name || 'CampusGo passenger'}</p>
                         <p className="ride-note">Passenger CampusGo ID: <strong>{r.profiles?.campusgo_id || 'Not available yet'}</strong></p>
+                        <button type="button" className="btn btn-dark" disabled={sosSubmitting} onClick={() => sendRideSOS(r.ride_id)}>
+                          {sosSubmitting ? 'Sending SOS...' : 'Emergency SOS'}
+                        </button>
                       </article>
                     ))}
                   </>
                 )}
+
+                <section className="form-page" style={{ marginTop: '28px' }}>
+                  <div className="eyebrow">REPORT A PROBLEM</div>
+                  <h2>Submit a complaint</h2>
+                  <p className="muted">Send a concern about a ride or another CampusGo experience. The admin team can review your report.</p>
+                  <form className="ride-form" onSubmit={submitSafetyComplaint}>
+                    <label>
+                      Related accepted ride (optional)
+                      <select value={complaintRideId} onChange={e => setComplaintRideId(e.target.value)}>
+                        <option value="">Not related to a specific ride</option>
+                        {myBookings.filter(b => b.status === 'accepted').map(b => (
+                          <option key={`complaint-passenger-${b.id}`} value={b.ride_id}>
+                            {b.rides?.origin || 'Pickup'} → {b.rides?.destination || 'Destination'}
+                          </option>
+                        ))}
+                        {profile?.account_type === 'student_driver' && driverRequests.filter(r => r.status === 'accepted').map(r => (
+                          <option key={`complaint-driver-${r.id}`} value={r.ride_id}>
+                            {r.rides?.origin || 'Pickup'} → {r.rides?.destination || 'Destination'}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      Complaint details
+                      <textarea required rows="4" value={complaintDetails} onChange={e => setComplaintDetails(e.target.value)} placeholder="Describe what happened..." />
+                    </label>
+                    <button className="btn btn-green" disabled={complaintSubmitting}>
+                      {complaintSubmitting ? 'Submitting...' : 'Submit complaint'}
+                    </button>
+                  </form>
+                </section>
+
+                <section className="form-page" style={{ marginTop: '28px' }}>
+                  <div className="eyebrow">EMERGENCY SUPPORT</div>
+                  <h2>Emergency SOS</h2>
+                  <p className="muted">Use the SOS button on an accepted ride if you need urgent help. CampusGo will send the ride and your location (if your browser allows location access) to the admin dashboard.</p>
+                  <label>
+                    Emergency message (optional)
+                    <textarea rows="2" value={sosMessage} onChange={e => setSosMessage(e.target.value)} placeholder="I need emergency assistance." />
+                  </label>
+                </section>
 
                 <div className="safety-help-note">
                   <ShieldCheck size={19} />
@@ -3115,6 +3245,7 @@ const visibleRides = useMemo(() => {
             )}
           </section>
         )}
+
       </main>
 
       <footer>
